@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Controle de Corridas</title>
+<meta name="theme-color" content="#0b0b0b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f4f1e8;--card:#fff;--text:#141414;--muted:#6b6b6b;--line:#ddd6c3;--gold:#b8901a;--goldtxt:#e0b83a;--black:#0b0b0b;--danger:#c0392b;--ok:#1e7a46;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d0d0d;--card:#1a1a1a;--text:#f2f2f2;--muted:#a0a0a0;--line:#333;--gold:#d4af37;--danger:#ff7b6b;--ok:#5fd08c}}
+:root[data-theme="dark"]{--bg:#0d0d0d;--card:#1a1a1a;--text:#f2f2f2;--muted:#a0a0a0;--line:#333;--gold:#d4af37;--danger:#ff7b6b;--ok:#5fd08c}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-serif;font-size:16px}
+.wrap{max-width:640px;margin:0 auto;padding:12px}
+header{background:var(--black);border:2px solid var(--gold);border-radius:14px;padding:14px 16px;text-align:center}
+header h1{margin:0;font-size:24px;letter-spacing:.5px;color:#fff}
+header h1 b{color:var(--goldtxt)}
+header p{margin:4px 0 0;color:var(--goldtxt);font-style:italic;font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:12px}
+h2{margin:0 0 10px;font-size:15px;letter-spacing:.5px;text-transform:uppercase}
+label{display:block;font-size:12px;font-weight:bold;color:var(--muted);text-transform:uppercase;margin-bottom:4px}
+input{width:100%;font:inherit;font-size:17px;padding:11px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text)}
+input:focus{outline:2px solid var(--gold);border-color:var(--gold)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.full{margin-bottom:10px}
+.kmbox{display:flex;justify-content:space-between;align-items:center;background:var(--black);color:#fff;border-radius:10px;padding:10px 14px;margin-bottom:10px}
+.kmbox span{font-size:12px;text-transform:uppercase;color:var(--goldtxt);font-weight:bold}
+.kmbox strong{font-size:22px;color:var(--goldtxt)}
+button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:13px 16px;font-weight:bold}
+.primary{background:var(--gold);color:#111;width:100%;font-size:17px}
+.primary:disabled{opacity:.5}
+.ghost{background:transparent;color:var(--muted);border:1px solid var(--line);padding:7px 11px;font-size:13px}
+.ghost.danger{color:var(--danger);border-color:var(--danger)}
+.err{color:var(--danger);font-size:14px;min-height:18px;margin:0 0 8px}
+.status{font-size:12px;color:var(--muted);text-align:center;margin:10px 0 0}
+.ride{border-top:1px solid var(--line);padding:12px 0}
+.ride:first-of-type{border-top:0}
+.route{font-weight:bold;margin:0 0 4px;overflow-wrap:anywhere}
+.meta{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;color:var(--muted)}
+.meta b{color:var(--text)}
+.actions{display:flex;gap:8px;margin-top:8px}
+.empty{color:var(--muted);text-align:center;padding:18px 0;margin:0}
+input[type=date]{min-height:48px}
+.sumgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.tile{background:var(--black);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:4px}
+.tile span{font-size:11px;text-transform:uppercase;color:var(--goldtxt);font-weight:bold}
+.tile strong{font-size:20px;color:#fff}
+.seg{display:flex;gap:6px;margin-bottom:10px}
+.seg button{flex:1;background:transparent;color:var(--muted);border:1px solid var(--line);padding:10px 8px}
+.seg button.on{background:var(--gold);color:#111;border-color:var(--gold)}
+.plabel{margin:8px 0 0;font-size:13px;color:var(--muted)}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:640px;font-size:13px}
+th,td{border:1px solid var(--line);padding:6px 7px;text-align:left;vertical-align:top}
+th{background:var(--black);color:var(--goldtxt);font-size:11px;text-transform:uppercase}
+td.n{text-align:right;white-space:nowrap}
+tfoot td{font-weight:bold;background:var(--bg)}
+.hint{font-size:12px;color:var(--muted);margin:8px 0 0}
+@media print{
+@page{size:A4 landscape;margin:10mm}
+body{background:#fff!important;color:#000!important}
+header,.wrap>.card:not(#report),.status,.hint{display:none!important}
+.wrap{max-width:none;padding:0}
+#report{border:0!important;background:#fff!important;padding:0!important;margin:0!important;color:#000!important}
+table{min-width:0;font-size:11px;color:#000}
+th{background:#000!important;color:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+td,th{border-color:#444!important}
+tfoot td{background:#eee!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+thead{display:table-header-group}
+tr{page-break-inside:avoid}
+}
+@media print{#print{display:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>CONTROLE DE <b>CORRIDAS</b></h1>
+    <p>Segurança, Pontualidade e Qualidade no Transporte!</p>
+  </header>
+
+  <section class="card">
+    <label for="kmTotal">KM total do carro</label>
+    <input id="kmTotal" inputmode="decimal" placeholder="Ex.: 45230" autocomplete="off">
+  </section>
+
+  <section class="card">
+    <h2>Resumo</h2>
+    <div class="seg" id="seg"><button data-p="day" class="on">Dia</button><button data-p="week">Semana</button><button data-p="month">Mês</button><button data-p="all">Tudo</button></div>
+    <label for="day">Data de referência</label>
+    <input id="day" type="date">
+    <p class="plabel" id="plabel"></p>
+    <div class="sumgrid" id="sum"></div>
+  </section>
+
+  <section class="card">
+    <h2 id="formTitle">Nova corrida</h2>
+    <div class="full"><label for="date">Data da corrida</label><input id="date" type="date"></div>
+    <div class="row">
+      <div><label for="kmIni">KM inicial</label><input id="kmIni" inputmode="decimal" autocomplete="off"></div>
+      <div><label for="kmFim">KM final</label><input id="kmFim" inputmode="decimal" autocomplete="off"></div>
+    </div>
+    <div class="kmbox"><span>KM da corrida</span><strong id="kmRun">—</strong></div>
+    <div class="full"><label for="from">Ponto de partida</label><input id="from" autocomplete="off"></div>
+    <div class="full"><label for="to">Ponto de destino</label><input id="to" autocomplete="off"></div>
+    <div class="row">
+      <div><label for="val">Valor da corrida (R$)</label><input id="val" inputmode="decimal" placeholder="0,00" autocomplete="off"></div>
+      <div><label for="toll">Pedágio (R$)</label><input id="toll" inputmode="decimal" placeholder="0,00" autocomplete="off"></div>
+    </div>
+    <p class="err" id="err"></p>
+    <button class="primary" id="save">Salvar corrida</button>
+    <button class="ghost" id="cancel" hidden style="width:100%;margin-top:8px">Cancelar edição</button>
+  </section>
+
+  <section class="card">
+    <h2>Corridas registradas</h2>
+    <div id="list"></div>
+  </section>
+
+  <section class="card" id="report">
+    <h2>Relatório de corridas</h2>
+    <p class="plabel" id="rlabel"></p>
+    <p class="plabel" id="rkm"></p>
+    <div class="tablewrap" style="margin-top:10px"><table id="rtable"></table></div>
+    <p class="hint">O relatório segue o período escolhido em Resumo (Dia, Semana, Mês ou Tudo).</p>
+    <button class="primary" id="print" style="margin-top:10px">Imprimir relatório</button>
+  </section>
+  <section class="card">
+    <h2>Cópia de segurança</h2>
+    <p class="plabel" style="margin:0 0 10px">As corridas ficam salvas neste aparelho. Salve uma cópia de vez em quando para não perder nada.</p>
+    <div class="row"><button class="ghost" id="exp">Salvar cópia</button><button class="ghost" id="impBtn">Restaurar cópia</button></div>
+    <input type="file" id="imp" accept="application/json,.json" hidden>
+    <p class="plabel" id="bmsg"></p>
+  </section>
+  <p class="status" id="status">Conectando…</p>
+</div>
+
+<script>
+(function(){
+  const $ = id => document.getElementById(id);
+  const brl = n => (n||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+  const km = n => n.toLocaleString('pt-BR',{maximumFractionDigits:1});
+  const num = s => {
+    s = String(s).trim();
+    if (s.indexOf(',') >= 0) s = s.replace(/\./g,'').replace(',','.');
+    else if (/^\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g,'');
+    const v = parseFloat(s); return isNaN(v) ? null : v;
+  };
+  const fmtIn = n => n==null ? '' : String(n).replace('.',',');
+  const pad = n => String(n).padStart(2,'0');
+  const dstr = d => d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate());
+  const today = () => dstr(new Date());
+  const rideDate = r => r.date || dstr(new Date(r.ts || Date.now()));
+  const dateBR = s => s.split('-').reverse().join('/');
+
+  let rides = [], kmTotal = null, editing = null, pendingDel = null, ready = false, period = 'day';
+
+  // ---------- armazenamento: conta (db) ou este aparelho (localStorage) ----------
+  let backend = 'local', col = null;
+  const ls = {
+    get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } },
+    set(k,v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
+  };
+  function persistLocal(){ ls.set('cc_rides', rides); ls.set('cc_km', kmTotal); }
+
+  async function saveRide(r){
+    const i = rides.findIndex(x => x.id === r.id);
+    if (i >= 0) rides[i] = r; else rides.push(r);
+    if (backend === 'db') { try { await col.doc(r.id).set(r); } catch(e){ setStatus('Não foi possível salvar. Tente de novo.'); } }
+    else persistLocal();
+    render();
+  }
+  async function removeRide(id){
+    rides = rides.filter(x => x.id !== id);
+    if (backend === 'db') { try { await col.doc(id).delete(); } catch(e){} } else persistLocal();
+    render();
+  }
+  async function saveKmTotal(v){
+    kmTotal = v;
+    if (backend === 'db') { try { await col.doc('meta').set({kmTotal:v}); } catch(e){} } else persistLocal();
+  }
+  function setStatus(t){ $('status').textContent = t; }
+
+  async function connect(){
+    const timeout = new Promise(res => setTimeout(() => res('timeout'), 4000));
+    const attempt = (async () => {
+      if (!window.claude || !claude.use) return null;
+      const [db, user] = await Promise.all([claude.use('db'), claude.use('user')]);
+      if (!db || !user) return null;
+      const id = await user.id();
+      return id ? db.collection('data/users/' + id) : null;
+    })().catch(() => null);
+    const c = await Promise.race([attempt, timeout]);
+    if (c && c !== 'timeout') {
+      backend = 'db'; col = c;
+      await new Promise(resolve => {
+        let first = true;
+        col.onSnapshot(snap => {
+          rides = []; 
+          snap.docs.forEach(d => {
+            const v = d.data() || {};
+            if (d.id === 'meta') kmTotal = (typeof v.kmTotal === 'number') ? v.kmTotal : null;
+            else rides.push(Object.assign({id:d.id}, v));
+          });
+          $('kmTotal').value = fmtIn(kmTotal);
+          if (first) { first = false; resolve(); }
+          render();
+        }, () => { if (first) { first = false; backend = 'local'; resolve(); } });
+      });
+      if (backend === 'db') { setStatus('Salvo na sua conta — seus dados ficam em qualquer aparelho.'); return; }
+    }
+    backend = 'local';
+    rides = ls.get('cc_rides') || []; kmTotal = ls.get('cc_km');
+    $('kmTotal').value = fmtIn(kmTotal);
+    setStatus('Salvo só neste aparelho. Se limpar os dados do navegador, as corridas somem.');
+  }
+
+  // ---------- tela ----------
+  function sorted(){ return rides.slice().sort((a,b) => rideDate(b).localeCompare(rideDate(a)) || (b.ts||0) - (a.ts||0)); }
+  function suggestStart(){
+    const last = rides.slice().sort((a,b) => (b.ts||0) - (a.ts||0))[0];
+    if (last && last.kmFim != null) return last.kmFim;
+    return kmTotal;
+  }
+  function resetForm(){
+    editing = null; pendingDel = null;
+    ['kmFim','from','to','val','toll'].forEach(i => $(i).value = '');
+    $('date').value = $('day').value || today();
+    $('kmIni').value = fmtIn(suggestStart());
+    $('formTitle').textContent = 'Nova corrida';
+    $('save').textContent = 'Salvar corrida';
+    $('cancel').hidden = true; $('err').textContent = '';
+    updateRun();
+  }
+  function updateRun(){
+    const a = num($('kmIni').value), b = num($('kmFim').value);
+    $('kmRun').textContent = (a!=null && b!=null && b>=a) ? km(b-a) + ' km' : '—';
+  }
+  function renderReport(rs, lab){
+    $('rlabel').textContent = lab;
+    $('rkm').textContent = kmTotal != null ? 'KM total do carro: ' + km(kmTotal) : '';
+    const t = $('rtable'); t.textContent = '';
+    const list = rs.slice().sort((a,b) => rideDate(a).localeCompare(rideDate(b)) || (a.ts||0) - (b.ts||0));
+    const cls = ['', 'n', 'n', 'n', '', '', 'n', 'n'];
+    const mk = (tag, cells) => {
+      const tr = document.createElement('tr');
+      cells.forEach((c, i) => { const e = document.createElement(tag); e.textContent = c; if (cls[i]) e.className = cls[i]; tr.appendChild(e); });
+      return tr;
+    };
+    const th = document.createElement('thead');
+    th.appendChild(mk('th', ['Data', 'KM inicial', 'KM final', 'KM', 'Partida', 'Destino', 'Valor', 'Pedágio']));
+    const tb = document.createElement('tbody');
+    let k = 0, v = 0, p = 0;
+    list.forEach(r => {
+      const run = r.kmFim - r.kmIni; k += run; v += r.val || 0; p += r.toll || 0;
+      tb.appendChild(mk('td', [dateBR(rideDate(r)), km(r.kmIni), km(r.kmFim), km(run), r.from || '—', r.to || '—', brl(r.val), brl(r.toll)]));
+    });
+    const tf = document.createElement('tfoot');
+    tf.appendChild(mk('td', ['Total: ' + list.length + (list.length === 1 ? ' corrida' : ' corridas'), '', '', km(k), '', '', brl(v), brl(p)]));
+    t.append(th, tb, tf);
+  }
+  function weekRange(day){
+    const p = day.split('-').map(Number);
+    const wd = (new Date(p[0], p[1]-1, p[2]).getDay() + 6) % 7; // segunda = 0
+    return [dstr(new Date(p[0], p[1]-1, p[2]-wd)), dstr(new Date(p[0], p[1]-1, p[2]-wd+6))];
+  }
+  function renderSummary(){
+    const day = $('day').value || today();
+    let rs, lab;
+    if (period === 'all') { rs = rides.slice(); lab = 'Todas as corridas'; }
+    else if (period === 'day') { rs = rides.filter(r => rideDate(r) === day); lab = dateBR(day); }
+    else if (period === 'month') {
+      rs = rides.filter(r => rideDate(r).slice(0,7) === day.slice(0,7));
+      const p = day.split('-').map(Number);
+      lab = new Date(p[0], p[1]-1, 1).toLocaleDateString('pt-BR', {month:'long', year:'numeric'});
+    } else {
+      const w = weekRange(day);
+      rs = rides.filter(r => { const x = rideDate(r); return x >= w[0] && x <= w[1]; });
+      lab = 'Semana de ' + dateBR(w[0]) + ' a ' + dateBR(w[1]) + ' (segunda a domingo)';
+    }
+    $('plabel').textContent = lab;
+    renderReport(rs, lab);
+    const kms = rs.reduce((s,r) => s + (r.kmFim - r.kmIni), 0);
+    const vals = rs.reduce((s,r) => s + (r.val || 0), 0);
+    const tolls = rs.reduce((s,r) => s + (r.toll || 0), 0);
+    const sb = $('sum'); sb.textContent = '';
+    [['Corridas', String(rs.length)], ['KM rodados', km(kms) + ' km'], ['Valor das corridas', brl(vals)], ['Pedágio', brl(tolls)]].forEach(p => {
+      const d = document.createElement('div'); d.className = 'tile';
+      const a = document.createElement('span'); a.textContent = p[0];
+      const b = document.createElement('strong'); b.textContent = p[1];
+      d.append(a, b); sb.appendChild(d);
+    });
+  }
+  function render(){
+    const box = $('list'); box.textContent = '';
+    if (!ready) return;
+    renderSummary();
+    const list = sorted();
+    if (!list.length) { const p = document.createElement('p'); p.className='empty'; p.textContent='Nenhuma corrida ainda. Registre a primeira acima.'; box.appendChild(p); return; }
+    list.forEach(r => {
+      const d = document.createElement('div'); d.className = 'ride';
+      const t = document.createElement('p'); t.className = 'route';
+      t.textContent = (r.from || '—') + '  →  ' + (r.to || '—'); d.appendChild(t);
+      const m = document.createElement('div'); m.className = 'meta';
+      const add = (label, val) => { const s = document.createElement('span'); s.append(label + ' '); const b = document.createElement('b'); b.textContent = val; s.appendChild(b); m.appendChild(s); };
+      add('Data', dateBR(rideDate(r)));
+      add('KM', km(r.kmIni) + ' → ' + km(r.kmFim) + ' (' + km(r.kmFim - r.kmIni) + ' km)');
+      add('Corrida', brl(r.val));
+      if (r.toll) add('Pedágio', brl(r.toll));
+      d.appendChild(m);
+      const a = document.createElement('div'); a.className = 'actions';
+      const e = document.createElement('button'); e.className='ghost'; e.textContent='Editar';
+      e.onclick = () => startEdit(r);
+      const x = document.createElement('button'); x.className='ghost danger';
+      x.textContent = pendingDel === r.id ? 'Confirmar apagar' : 'Apagar';
+      x.onclick = () => { if (pendingDel === r.id) { pendingDel = null; removeRide(r.id); } else { pendingDel = r.id; render(); } };
+      a.append(e, x); d.appendChild(a); box.appendChild(d);
+    });
+  }
+  function startEdit(r){
+    editing = r.id; pendingDel = null;
+    $('date').value = rideDate(r);
+    $('kmIni').value = fmtIn(r.kmIni); $('kmFim').value = fmtIn(r.kmFim);
+    $('from').value = r.from || ''; $('to').value = r.to || '';
+    $('val').value = r.val ? fmtIn(r.val) : ''; $('toll').value = r.toll ? fmtIn(r.toll) : '';
+    $('formTitle').textContent = 'Editar corrida'; $('save').textContent = 'Salvar alterações';
+    $('cancel').hidden = false; $('err').textContent = ''; updateRun(); render();
+    $('formTitle').scrollIntoView({behavior:'smooth', block:'start'});
+  }
+
+  $('kmIni').addEventListener('input', updateRun);
+  $('kmFim').addEventListener('input', updateRun);
+  $('cancel').onclick = resetForm;
+  $('kmTotal').addEventListener('change', () => { saveKmTotal(num($('kmTotal').value)); if (!editing && !sorted().length) $('kmIni').value = fmtIn(kmTotal); });
+  $('save').onclick = async () => {
+    const a = num($('kmIni').value), b = num($('kmFim').value);
+    if (a == null || b == null) { $('err').textContent = 'Preencha o KM inicial e o KM final.'; return; }
+    if (b < a) { $('err').textContent = 'O KM final não pode ser menor que o inicial.'; return; }
+    const old = rides.find(x => x.id === editing);
+    const r = { id: editing || ('r' + Date.now().toString(36)), ts: old ? old.ts : Date.now(), date: $('date').value || today(),
+      kmIni: a, kmFim: b, from: $('from').value.trim(), to: $('to').value.trim(),
+      val: num($('val').value) || 0, toll: num($('toll').value) || 0 };
+    $('save').disabled = true;
+    await saveRide(r);
+    if (kmTotal == null || b > kmTotal) { await saveKmTotal(b); $('kmTotal').value = fmtIn(b); }
+    $('save').disabled = false;
+    resetForm();
+  };
+
+  $('save').disabled = true;
+  $('day').value = today();
+  $('seg').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    period = b.dataset.p;
+    $('seg').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+    render();
+  });
+  $('day').addEventListener('change', () => { render(); if (!editing) $('date').value = $('day').value || today(); });
+  connect().then(() => { ready = true; $('save').disabled = false; resetForm(); render(); });
+  $('print').onclick = () => window.print();
+  $('impBtn').onclick = () => $('imp').click();
+  $('exp').onclick = () => {
+    const blob = new Blob([JSON.stringify({v:1, kmTotal, rides}, null, 1)], {type:'application/json'});
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+    a.download = 'corridas-' + today() + '.json'; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+    $('bmsg').textContent = 'Cópia salva (veja a pasta Downloads).';
+  };
+  $('imp').addEventListener('change', e => {
+    const f = e.target.files[0]; if (!f) return;
+    const rd = new FileReader();
+    rd.onload = () => {
+      try {
+        const d = JSON.parse(rd.result);
+        if (!d || !Array.isArray(d.rides)) throw new Error('x');
+        d.rides.forEach(r => {
+          if (r && r.id && typeof r.kmIni === 'number' && typeof r.kmFim === 'number') {
+            const i = rides.findIndex(x => x.id === r.id); if (i >= 0) rides[i] = r; else rides.push(r);
+          }
+        });
+        if (typeof d.kmTotal === 'number' && (kmTotal == null || d.kmTotal > kmTotal)) { kmTotal = d.kmTotal; $('kmTotal').value = fmtIn(kmTotal); }
+        persistLocal(); render(); resetForm(); $('bmsg').textContent = 'Cópia restaurada.';
+      } catch (err) { $('bmsg').textContent = 'Arquivo inválido.'; }
+    };
+    rd.readAsText(f); e.target.value = '';
+  });
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+})();
+</script>
+</body>
+</html>
